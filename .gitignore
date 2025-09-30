@@ -1,0 +1,25 @@
+# Rust
+/target
+Cargo.lock
+*.rs.bk
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# ContextOS data
+.contextos/
+*.db
+
+# IDEs
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Env
+.env
+.env.local
