@@ -111,7 +111,7 @@ impl ProjectConfig {
                 },
                 vector_store: VectorStoreProvider {
                     provider: "qdrant".into(),
-                    url: "http://localhost:6333".into(),
+                    url: "http://localhost:6334".into(),
                     collection: id,
                 },
             },

@@ -11,6 +11,7 @@ path = "src/main.rs"
 [dependencies]
 hub-core = { path = "../hub-core" }
 hub-indexer = { path = "../hub-indexer" }
+hub-retriever = { path = "../hub-retriever" }
 clap = { workspace = true }
 tokio = { workspace = true }
 anyhow = { workspace = true }
