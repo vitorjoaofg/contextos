@@ -5,3 +5,10 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+hub-core = { path = "../hub-core" }
+walkdir = { workspace = true }
+ignore = { workspace = true }
+tokio = { workspace = true }
+anyhow = { workspace = true }
+sha2 = { workspace = true }
+chrono = { workspace = true }
