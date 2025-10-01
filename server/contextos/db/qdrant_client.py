@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from typing import Iterable, List, Optional
 from urllib.parse import urlparse, urlunparse
 
@@ -27,34 +28,72 @@ def _normalize_http_endpoint(raw_url: str) -> str:
     return urlunparse((scheme, netloc, "", "", "", ""))
 
 
-class QdrantRepository:
-    def __init__(self, url: str, collection: str) -> None:
-        self.collection = collection
+class QdrantStore:
+    def __init__(self, url: str, default_collection: Optional[str] = None) -> None:
+        self.default_collection = default_collection
         endpoint = _normalize_http_endpoint(url)
-        self.client = QdrantClient(url=endpoint)
-
-    def ensure_collection(self, vector_size: int) -> None:
-        if self.client.collection_exists(self.collection):
-            return
-
-        self.client.create_collection(
-            collection_name=self.collection,
-            vectors_config=qmodels.VectorParams(size=vector_size, distance=qmodels.Distance.COSINE),
+        self.client = QdrantClient(
+            url=endpoint, prefer_grpc=False, check_compatibility=False
         )
 
-    def upsert(self, points: Iterable[qmodels.PointStruct]) -> None:
-        self.client.upsert(collection_name=self.collection, points=list(points))
+    async def collection_exists(self, collection: Optional[str] = None) -> bool:
+        coll = collection or self.default_collection
+        if not coll:
+            raise ValueError("Collection name must be provided")
+        return await asyncio.to_thread(self.client.collection_exists, coll)
 
-    def search(
+    async def ensure_collection(
+        self, collection: Optional[str], vector_size: int
+    ) -> None:
+        coll = collection or self.default_collection
+        if not coll:
+            raise ValueError("Collection name must be provided")
+
+        exists = await self.collection_exists(coll)
+        if exists:
+            return
+
+        await asyncio.to_thread(
+            self.client.create_collection,
+            collection_name=coll,
+            vectors_config=qmodels.VectorParams(
+                size=vector_size, distance=qmodels.Distance.COSINE
+            ),
+        )
+
+    async def upsert(
         self,
-        embedding: List[float],
-        top_k: int,
+        collection: Optional[str],
+        points: Iterable[qmodels.PointStruct],
+    ) -> None:
+        coll = collection or self.default_collection
+        if not coll:
+            raise ValueError("Collection name must be provided")
+        payload = list(points)
+        await asyncio.to_thread(
+            self.client.upsert,
+            collection_name=coll,
+            points=payload,
+        )
+
+    async def search(
+        self,
+        collection: Optional[str],
+        query_vector: List[float],
+        limit: int,
         score_threshold: Optional[float] = None,
     ) -> List[qmodels.ScoredPoint]:
-        return self.client.search(
-            collection_name=self.collection,
-            query_vector=embedding,
-            limit=top_k,
+        coll = collection or self.default_collection
+        if not coll:
+            raise ValueError("Collection name must be provided")
+        return await asyncio.to_thread(
+            self.client.search,
+            collection_name=coll,
+            query_vector=query_vector,
+            limit=limit,
             score_threshold=score_threshold,
             with_payload=True,
         )
+
+
+__all__ = ["QdrantStore"]

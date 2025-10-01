@@ -76,6 +76,15 @@ Press `Ctrl+C` to stop the server and run:
 
 ## Troubleshooting
 
-- **Missing OpenAI key** – set `OPENAI_API_KEY` or export `CONTEXTOS_USE_MOCK_EMBEDDINGS=1` during development.
-- **Vectors rejected by Qdrant** – ensure Docker is running and the infrastructure was started before `contextos ingest`.
-- **No results** – re-run ingestion after large code changes and verify `.contextos.yaml` includes the paths you expect.
+### Missing OpenAI key
+- Set `OPENAI_API_KEY` before running `contextos ingest`.
+- For development without a key, export `CONTEXTOS_USE_MOCK_EMBEDDINGS=1` (scores will be near zero).
+
+### Vectors rejected by Qdrant
+- Ensure Docker is running and `./scripts/dev-start.sh` was executed before ingestion.
+- Re-run `contextos ingest` after any infrastructure restart.
+
+### No results or low scores
+- Mock embeddings produce near-zero similarity; this is expected.
+- For production, unset `CONTEXTOS_USE_MOCK_EMBEDDINGS` and re-run ingestion.
+- If using mocks, consider setting `min_score: 0` in `.contextos.yaml`.

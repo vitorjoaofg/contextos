@@ -57,6 +57,35 @@ contextos query "what handles auth?"
 
 # 4. Serve MCP tools
 contextos serve
+
+# Custom port
+contextos serve --port 9999
+
 ```
+
+### Development
+
+#### Testing with Mock Embeddings
+
+For development without an OpenAI API key, enable mock embeddings:
+
+```
+export CONTEXTOS_USE_MOCK_EMBEDDINGS=1
+contextos ingest
+contextos query "test"
+```
+
+Mock embeddings produce deterministic but artificial vectors, so similarity scores will hover near zero. This is expected for testing.
+
+#### Production with OpenAI Embeddings
+
+```
+export OPENAI_API_KEY="sk-..."
+unset CONTEXTOS_USE_MOCK_EMBEDDINGS
+contextos ingest
+
+```
+
+After switching between mock and real embeddings, rerun `contextos ingest` to refresh stored vectors.
 
 See [docs/getting-started.md](docs/getting-started.md) for a step-by-step walkthrough and [docs/api-reference.md](docs/api-reference.md) for endpoints and tool contracts.
