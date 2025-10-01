@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "contextos": {
+      "command": "contextos",
+      "args": [
+        "serve",
+        "--port",
+        "8765"
+      ],
+      "env": {
+        "CONTEXTOS_CONFIG_PATH": "${workspaceFolder}/.contextos.yaml"
+      }
+    }
+  }
+}
