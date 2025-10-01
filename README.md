@@ -33,3 +33,30 @@ contextos serve
 ## License
 
 MIT License - see LICENSE for details
+
+## Architecture
+
+- **Rust workspace** (`core/`) – CLI, chunker, embeddings, and vector retrieval components.
+- **Python server** (`server/`) – FastAPI MCP server exposing the project tools and REST API.
+- **Docker services** – Qdrant, Postgres, Redis (see `docker-compose.yml`).
+
+## Development Workflow
+
+```bash
+# 1. Start infrastructure
+./scripts/dev-start.sh
+
+# 2. Build CLI (from repo root)
+cargo build --release -p hub-cli
+export PATH="$PWD/core/target/release:$PATH"
+
+# 3. Initialise inside your project
+contextos init
+contextos ingest
+contextos query "what handles auth?"
+
+# 4. Serve MCP tools
+contextos serve
+```
+
+See [docs/getting-started.md](docs/getting-started.md) for a step-by-step walkthrough and [docs/api-reference.md](docs/api-reference.md) for endpoints and tool contracts.
